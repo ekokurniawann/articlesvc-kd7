@@ -22,12 +22,7 @@ func main() {
 func run() error {
 	cfg, err := config.Load("config.yml")
 	if err != nil {
-		panic(err)
-	}
-
-	app, err := bootstrap.New(*cfg)
-	if err != nil {
-		panic(err)
+		return err
 	}
 
 	ctx, stop := signal.NotifyContext(
@@ -37,6 +32,11 @@ func run() error {
 	)
 	defer stop()
 
+	app, err := bootstrap.New(ctx, *cfg)
+	if err != nil {
+		return err
+	}
+
 	serverErr := make(chan error, 1)
 
 	go func() {
@@ -45,6 +45,7 @@ func run() error {
 
 	select {
 	case err := <-serverErr:
+		app.Close()
 		if err != nil && !errors.Is(err, http.ErrServerClosed) {
 			return err
 		}
