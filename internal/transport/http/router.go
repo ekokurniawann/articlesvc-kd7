@@ -10,6 +10,7 @@ func NewRouter(articleHandler *ArticleHandler) stdhttp.Handler {
 	})
 
 	mux.HandleFunc("POST /articles", articleHandler.Create)
+	mux.HandleFunc("GET /articles", articleHandler.List)
 
 	return mux
 }
