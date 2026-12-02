@@ -4,9 +4,11 @@ import (
 	"context"
 	"net/http"
 
+	"articlesvc-kd7/internal/article"
 	"articlesvc-kd7/internal/config"
 	"articlesvc-kd7/internal/database"
 	httptransport "articlesvc-kd7/internal/transport/http"
+	"articlesvc-kd7/internal/validator"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -22,7 +24,16 @@ func New(ctx context.Context, cfg config.Config) (*App, error) {
 		return nil, err
 	}
 
-	router := httptransport.NewRouter()
+	repo := article.NewPostgresRepository(pool)
+	service := article.NewService(repo)
+	requestValidator := validator.New()
+
+	articleHandler := httptransport.NewArticleHandler(
+		service,
+		requestValidator,
+	)
+
+	router := httptransport.NewRouter(articleHandler)
 	server := httptransport.NewServer(cfg, router)
 
 	return &App{

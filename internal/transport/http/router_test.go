@@ -1,13 +1,35 @@
 package http
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"articlesvc-kd7/internal/article"
+	"articlesvc-kd7/internal/validator"
 )
 
+type fakeArticleRepository struct{}
+
+func (f *fakeArticleRepository) Create(
+	ctx context.Context,
+	article article.Article,
+) error {
+	return nil
+}
+
+func newTestRouter() http.Handler {
+	repo := &fakeArticleRepository{}
+	service := article.NewService(repo)
+	requestValidator := validator.New()
+	handler := NewArticleHandler(service, requestValidator)
+
+	return NewRouter(handler)
+}
+
 func TestRouterHealth(t *testing.T) {
-	router := NewRouter()
+	router := newTestRouter()
 
 	req := httptest.NewRequest(http.MethodGet, "/health", nil)
 	rec := httptest.NewRecorder()
@@ -24,7 +46,7 @@ func TestRouterHealth(t *testing.T) {
 }
 
 func TestRouterNotFound(t *testing.T) {
-	router := NewRouter()
+	router := newTestRouter()
 
 	req := httptest.NewRequest(http.MethodGet, "/unknown", nil)
 	rec := httptest.NewRecorder()
