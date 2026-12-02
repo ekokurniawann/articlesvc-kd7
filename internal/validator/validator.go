@@ -34,6 +34,10 @@ func New() *Validator {
 		return name
 	})
 
+	engine.RegisterValidation("notblank", func(fl validator.FieldLevel) bool {
+		return strings.TrimSpace(fl.Field().String()) != ""
+	})
+
 	return &Validator{
 		engine: engine,
 	}
