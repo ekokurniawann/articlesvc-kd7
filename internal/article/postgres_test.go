@@ -2,6 +2,7 @@ package article
 
 import (
 	"context"
+	"errors"
 	"os"
 	"testing"
 	"time"
@@ -109,8 +110,8 @@ func TestPostgresRepository_Create_WithoutAuthor(t *testing.T) {
 	}
 
 	err = repo.Create(ctx, article)
-	if err == nil {
-		t.Fatal("expected error for non-existent author")
+	if !errors.Is(err, ErrAuthorNotFound) {
+		t.Fatalf("expected ErrAuthorNotFound, got %v", err)
 	}
 }
 
@@ -161,7 +162,7 @@ func TestPostgresRepository_Create_DuplicateID(t *testing.T) {
 
 	article.Title = "Duplicate Article"
 
-	if err := repo.Create(ctx, article); err == nil {
-		t.Fatal("expected error for duplicate article ID")
+	if err := repo.Create(ctx, article); !errors.Is(err, ErrArticleAlreadyExists) {
+		t.Fatalf("expected ErrArticleAlreadyExists, got %v", err)
 	}
 }
