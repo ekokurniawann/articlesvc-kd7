@@ -3,9 +3,9 @@ package validator
 import "testing"
 
 type testRequest struct {
-	AuthorID string `json:"author_id" validate:"required"`
-	Title    string `json:"title" validate:"required"`
-	Body     string `json:"body" validate:"required"`
+	AuthorID string `json:"author_id" validate:"notblank"`
+	Title    string `json:"title" validate:"notblank"`
+	Body     string `json:"body" validate:"notblank"`
 }
 
 func TestValidator_Struct_Valid(t *testing.T) {
@@ -57,5 +57,21 @@ func TestValidator_Struct_Invalid(t *testing.T) {
 		if !found {
 			t.Errorf("expected validation error for field %s", field)
 		}
+	}
+}
+
+func TestValidator_Struct_Whitespace(t *testing.T) {
+	v := New()
+
+	request := testRequest{
+		AuthorID: "1",
+		Title:    "   ",
+		Body:     "\t\n",
+	}
+
+	fields := v.Struct(request)
+
+	if len(fields) != 2 {
+		t.Fatalf("expected 2 validation errors, got %d", len(fields))
 	}
 }
