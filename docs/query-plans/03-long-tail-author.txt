@@ -1,0 +1,16 @@
+|QUERY PLAN                                                                                                                                                 |
+|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+|Limit  (cost=309.82..309.87 rows=21 width=85) (actual time=0.155..0.161 rows=21.00 loops=1)                                                                |
+|  Buffers: shared hit=95                                                                                                                                   |
+|  ->  Sort  (cost=309.82..309.99 rows=68 width=85) (actual time=0.154..0.156 rows=21.00 loops=1)                                                           |
+|        Sort Key: created_at DESC NULLS LAST, id DESC                                                                                                      |
+|        Sort Method: top-N heapsort  Memory: 30kB                                                                                                          |
+|        Buffers: shared hit=95                                                                                                                             |
+|        ->  Index Scan using idx_articles_kd7_author_id on articles_kd7  (cost=0.43..307.98 rows=68 width=85) (actual time=0.024..0.114 rows=86.00 loops=1)|
+|              Index Cond: (author_id = '2328'::text)                                                                                                       |
+|              Filter: (created_at IS NOT NULL)                                                                                                             |
+|              Rows Removed by Filter: 6                                                                                                                    |
+|              Index Searches: 1                                                                                                                            |
+|              Buffers: shared hit=95                                                                                                                       |
+|Planning Time: 0.109 ms                                                                                                                                    |
+|Execution Time: 0.181 ms                                                                                                                                   |

@@ -1,0 +1,10 @@
+|QUERY PLAN                                                                                                                                                        |
+|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|Limit  (cost=0.43..14.45 rows=21 width=85) (actual time=0.029..0.064 rows=21.00 loops=1)                                                                          |
+|  Buffers: shared hit=24                                                                                                                                          |
+|  ->  Index Scan using idx_articles_kd7_created_at_id on articles_kd7  (cost=0.43..1045643.19 rows=1565722 width=85) (actual time=0.027..0.058 rows=21.00 loops=1)|
+|        Index Cond: (created_at IS NOT NULL)                                                                                                                      |
+|        Index Searches: 1                                                                                                                                         |
+|        Buffers: shared hit=24                                                                                                                                    |
+|Planning Time: 0.119 ms                                                                                                                                           |
+|Execution Time: 0.087 ms                                                                                                                                          |

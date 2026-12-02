@@ -1,0 +1,12 @@
+|QUERY PLAN                                                                                                                                                       |
+|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|Limit  (cost=0.43..47.12 rows=21 width=85) (actual time=0.020..0.084 rows=21.00 loops=1)                                                                         |
+|  Buffers: shared hit=85                                                                                                                                         |
+|  ->  Index Scan using idx_articles_kd7_created_at_id on articles_kd7  (cost=0.43..1049557.50 rows=472013 width=85) (actual time=0.020..0.081 rows=21.00 loops=1)|
+|        Index Cond: (created_at IS NOT NULL)                                                                                                                     |
+|        Filter: (author_id = '1'::text)                                                                                                                          |
+|        Rows Removed by Filter: 61                                                                                                                               |
+|        Index Searches: 1                                                                                                                                        |
+|        Buffers: shared hit=85                                                                                                                                   |
+|Planning Time: 0.089 ms                                                                                                                                          |
+|Execution Time: 0.098 ms                                                                                                                                         |

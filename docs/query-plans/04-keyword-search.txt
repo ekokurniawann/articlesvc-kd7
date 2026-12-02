@@ -1,0 +1,14 @@
+|QUERY PLAN                                                                                                                                                       |
+|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|Limit  (cost=0.43..81.85 rows=21 width=85) (actual time=0.065..1.923 rows=21.00 loops=1)                                                                         |
+|  Buffers: shared hit=116                                                                                                                                        |
+|  ->  Index Scan using idx_articles_kd7_created_at_id on articles_kd7  (cost=0.43..1053471.80 rows=271719 width=85) (actual time=0.065..1.919 rows=21.00 loops=1)|
+|        Index Cond: (created_at IS NOT NULL)                                                                                                                     |
+|        Filter: ((title ~~* '%Indonesia%'::text) OR (body ~~* '%Indonesia%'::text))                                                                              |
+|        Rows Removed by Filter: 52                                                                                                                               |
+|        Index Searches: 1                                                                                                                                        |
+|        Buffers: shared hit=116                                                                                                                                  |
+|Planning:                                                                                                                                                        |
+|  Buffers: shared hit=1                                                                                                                                          |
+|Planning Time: 1.178 ms                                                                                                                                          |
+|Execution Time: 1.938 ms                                                                                                                                         |
