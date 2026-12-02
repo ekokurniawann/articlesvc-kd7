@@ -35,27 +35,29 @@ func TestValidator_Struct_Invalid(t *testing.T) {
 
 	fields := v.Struct(request)
 
-	if len(fields) != 2 {
-		t.Fatalf("expected 2 validation errors, got %d", len(fields))
+	expected := map[string]string{
+		"title": "title is required",
+		"body":  "body is required",
 	}
 
-	expected := map[string]bool{
-		"title": false,
-		"body":  false,
+	if len(fields) != len(expected) {
+		t.Fatalf("expected %d validation errors, got %d", len(expected), len(fields))
 	}
 
 	for _, field := range fields {
-		if _, ok := expected[field.Field]; !ok {
+		message, ok := expected[field.Field]
+		if !ok {
 			t.Errorf("unexpected field error: %s", field.Field)
 			continue
 		}
 
-		expected[field.Field] = true
-	}
-
-	for field, found := range expected {
-		if !found {
-			t.Errorf("expected validation error for field %s", field)
+		if field.Message != message {
+			t.Errorf(
+				"expected message %q for field %s, got %q",
+				message,
+				field.Field,
+				field.Message,
+			)
 		}
 	}
 }
@@ -71,7 +73,29 @@ func TestValidator_Struct_Whitespace(t *testing.T) {
 
 	fields := v.Struct(request)
 
-	if len(fields) != 2 {
-		t.Fatalf("expected 2 validation errors, got %d", len(fields))
+	expected := map[string]string{
+		"title": "title is required",
+		"body":  "body is required",
+	}
+
+	if len(fields) != len(expected) {
+		t.Fatalf("expected %d validation errors, got %d", len(expected), len(fields))
+	}
+
+	for _, field := range fields {
+		message, ok := expected[field.Field]
+		if !ok {
+			t.Errorf("unexpected field error: %s", field.Field)
+			continue
+		}
+
+		if field.Message != message {
+			t.Errorf(
+				"expected message %q for field %s, got %q",
+				message,
+				field.Field,
+				field.Message,
+			)
+		}
 	}
 }
