@@ -33,6 +33,22 @@ func TestLoad(t *testing.T) {
 	if cfg.Database.DSN != "postgres://localhost/articles" {
 		t.Errorf("Database.DSN = %q", cfg.Database.DSN)
 	}
+
+	if cfg.Database.MaxConns != 25 {
+		t.Errorf("Database.MaxConns = %d, want 25", cfg.Database.MaxConns)
+	}
+
+	if cfg.Database.MinConns != 0 {
+		t.Errorf("Database.MinConns = %d, want 0", cfg.Database.MinConns)
+	}
+
+	if got := time.Duration(cfg.Database.MaxConnLifetime); got != 30*time.Minute {
+		t.Errorf("Database.MaxConnLifetime = %v, want 30m", got)
+	}
+
+	if got := time.Duration(cfg.Database.MaxConnIdleTime); got != 5*time.Minute {
+		t.Errorf("Database.MaxConnIdleTime = %v, want 5m", got)
+	}
 }
 
 func TestLoadErrors(t *testing.T) {

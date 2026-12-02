@@ -30,10 +30,10 @@ type ServerConfig struct {
 
 type DatabaseConfig struct {
 	DSN             string   `yaml:"-"`
-	MaxOpenConns    int      `yaml:"max_open_conns"`
-	MaxIdleConns    int      `yaml:"max_idle_conns"`
-	ConnMaxLifetime Duration `yaml:"conn_max_lifetime"`
-	ConnMaxIdleTime Duration `yaml:"conn_max_idle_time"`
+	MaxConns        int      `yaml:"max_conns"`
+	MinConns        int      `yaml:"min_conns"`
+	MaxConnLifetime Duration `yaml:"max_conn_lifetime"`
+	MaxConnIdleTime Duration `yaml:"max_conn_idle_time"`
 }
 
 type Duration time.Duration
