@@ -7,8 +7,11 @@ import (
 )
 
 type fakeArticleRepository struct {
-	article Article
-	err     error
+	article    Article
+	listInput  ListArticlesInput
+	listResult ListArticlesResult
+	err        error
+	listCalled bool
 }
 
 func (f *fakeArticleRepository) Create(
@@ -19,6 +22,16 @@ func (f *fakeArticleRepository) Create(
 	// return nil
 	return f.err
 
+}
+
+func (f *fakeArticleRepository) List(
+	ctx context.Context,
+	input ListArticlesInput,
+) (ListArticlesResult, error) {
+	f.listInput = input
+	f.listCalled = true
+
+	return f.listResult, f.err
 }
 
 func TestService_Create(t *testing.T) {
@@ -67,5 +80,80 @@ func TestService_Create_RepositoryError(t *testing.T) {
 
 	if err == nil {
 		t.Fatal("expected error, got nil")
+	}
+}
+
+func TestService_List_DefaultLimit(t *testing.T) {
+	repo := &fakeArticleRepository{}
+	service := NewService(repo)
+
+	_, err := service.List(context.Background(), ListArticlesInput{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !repo.listCalled {
+		t.Fatal("expected repository List to be called")
+	}
+
+	if repo.listInput.Limit != 20 {
+		t.Errorf("got limit %d, want 20", repo.listInput.Limit)
+	}
+}
+
+func TestService_List_ValidLimit(t *testing.T) {
+	repo := &fakeArticleRepository{}
+	service := NewService(repo)
+
+	input := ListArticlesInput{
+		Limit: 50,
+	}
+
+	_, err := service.List(context.Background(), input)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !repo.listCalled {
+		t.Fatal("expected repository List to be called")
+	}
+
+	if repo.listInput.Limit != 50 {
+		t.Errorf("got limit %d, want 50", repo.listInput.Limit)
+	}
+}
+
+func TestService_List_InvalidLimit(t *testing.T) {
+	tests := []struct {
+		name  string
+		limit int
+	}{
+		{
+			name:  "negative limit",
+			limit: -1,
+		},
+		{
+			name:  "limit exceeds maximum",
+			limit: 101,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			repo := &fakeArticleRepository{}
+			service := NewService(repo)
+
+			_, err := service.List(context.Background(), ListArticlesInput{
+				Limit: tt.limit,
+			})
+
+			if !errors.Is(err, ErrInvalidArticleLimit) {
+				t.Errorf("got error %v, want %v", err, ErrInvalidArticleLimit)
+			}
+
+			if repo.listCalled {
+				t.Error("repository List should not be called")
+			}
+		})
 	}
 }
